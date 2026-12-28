@@ -2200,3 +2200,20 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Accès aux partenaires depuis la sélection et les fiches. */
+#campings, #locations { scroll-margin-top: 100px; }
+.booking-link { margin-top: 20px; }
+.booking-link .button { margin: 0; padding: 12px 18px; text-align: center; line-height: 1.35; background: #a33e26; }
+.booking-link .button:hover { background: #822f1c; }
+.booking-link .button:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+.booking-link small { display: block; margin-top: 8px; font-size: 13px; line-height: 1.45; }
+.city-hero-content .booking-link small { color: white; text-shadow: 0 1px 3px #102f2c; }
+.booking-card { color: var(--ink-soft); text-align: center; }
+.booking-card .button { width: 100%; }
+.booking-details { display: block; text-align: center; padding: 14px 0 6px; font-size: 14px; font-weight: 700; color: var(--ink); text-decoration: underline; }
+@media (max-width: 700px) {
+  .city-hero-content:has(.booking-link) { padding-block: 36px; }
+  .city-hero-content:has(.booking-link) h1 { font-size: clamp(32px, 9vw, 46px); }
+  .booking-link .button { width: 100%; }
+}
