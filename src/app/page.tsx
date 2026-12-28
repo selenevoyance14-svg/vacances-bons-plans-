@@ -1,3 +1,4 @@
+import BookingLink from "@/app/components/BookingLink";
 import Image from "next/image";
 import Link from "next/link";
 import ArticleCard from "@/app/components/ArticleCard";
@@ -77,11 +78,6 @@ export default function Home() {
     "mobil-home-6-personnes-vraies-chambres",
     "camping-sans-voiture-mobil-home",
   ].flatMap((slug) => articles.find((article) => article.slug === slug) ?? []);
-  const seasonalRentalGuides = [
-    "location-chalet-noel-2026-famille",
-    "grande-maison-nouvel-an-2027",
-    "vacances-hiver-2027-chalet-montagne",
-  ].flatMap((slug) => articles.find((article) => article.slug === slug) ?? []);
   const destinationCount = articles.filter(
     (article) => article.category === "destination",
   ).length;
@@ -89,7 +85,9 @@ export default function Home() {
     ...Object.values(suncampOffersByDepartment).flat().map((offer) => offer.id),
     ...suncampVarOffers.map((offer) => offer.id),
   ]).size;
-  const homepageCampings = featuredCampings.slice(0, 3);
+  const homepageCampings = featuredCampings.filter((camping, index, all) =>
+    all.findIndex((other) => other.region === camping.region) === index,
+  ).slice(0, 3);
   const websiteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -114,17 +112,16 @@ export default function Home() {
         <div className="home-hero-shade" />
         <div className="site-container home-hero-content">
           <p className="eyebrow eyebrow-light">Vacances familiales · camping · plein air</p>
-          <h1>Partir mieux.<br />Dépenser juste.</h1>
+          <h1>Où partir<br />en famille ?</h1>
           <p className="home-hero-lead">
-            Des guides honnêtes pour choisir un mobil-home, trouver une destination
-            familiale et éviter les mauvaises surprises avant de réserver.
+            Choisissez un camping ou une location, puis indiquez vos dates chez le partenaire pour connaître le prix du séjour.
           </p>
           <div className="hero-actions">
-            <Link href="/guides" className="button button-primary">
-              Découvrir nos guides <span aria-hidden>→</span>
+            <Link href="#campings" className="button button-primary">
+              Comparer les campings <span aria-hidden>→</span>
             </Link>
-            <Link href="/mobil-home" className="button button-ghost">
-              Trouver une destination
+            <Link href="#locations" className="button button-ghost">
+              Maisons et chalets
             </Link>
           </div>
         </div>
@@ -135,7 +132,21 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="home-rental-search" aria-labelledby="home-rental-search-title">
+      <section id="campings" className="section offers-preview">
+        <div className="site-container">
+          <div className="section-heading"><div><p className="eyebrow">Campings en France</p><h2>Trois régions pour vos vacances</h2></div><Link href="/campings-france/camping" className="text-link">Voir les {featuredCampings.length} fiches détaillées →</Link></div>
+          <div className="partner-offer-grid">{homepageCampings.map((camping) => <article className="partner-offer-card" key={camping.id}>
+            <div className="partner-offer-image"><Image src={camping.image} alt={`${camping.name} à ${camping.city}`} fill sizes="(max-width: 800px) 100vw, 33vw" />{camping.stars ? <span>{camping.stars} étoiles</span> : null}</div>
+            <div className="partner-offer-content"><div className="partner-offer-meta"><Link href={`/mobil-home/${camping.departmentSlug}`}>{camping.departmentName}</Link><small>{camping.city}</small></div><h3>{camping.name}</h3><p>{camping.editorialAngle}</p>
+              <BookingLink href={camping.href} partner="Suncamp" place={camping.name} card />
+              <Link className="booking-details" href={`/campings-france/camping/${camping.slug}`}>Découvrir le camping →</Link>
+            </div>
+          </article>)}</div>
+          <p className="partner-disclosure">Sélection issue du flux Suncamp. Les disponibilités et le prix total dépendent de vos dates.</p>
+        </div>
+      </section>
+
+      <section id="locations" className="home-rental-search" aria-labelledby="home-rental-search-title">
         <div className="site-container">
           <div className="home-rental-search-copy">
             <p className="eyebrow">Maisons, chalets et villas</p>
@@ -175,37 +186,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section offers-preview">
-        <div className="site-container">
-          <div className="section-heading"><div><p className="eyebrow">Sélection du moment</p><h2>Trois campings pour commencer la comparaison</h2></div><Link href="/campings-france/camping" className="text-link">Voir les {featuredCampings.length} fiches détaillées →</Link></div>
-          <div className="partner-offer-grid">{homepageCampings.map((camping) => <article className="partner-offer-card" key={camping.id}>
-            <div className="partner-offer-image"><Image src={camping.image} alt={`${camping.name} à ${camping.city}`} fill sizes="(max-width: 800px) 100vw, 33vw" />{camping.stars ? <span>{camping.stars} étoiles</span> : null}</div>
-            <div className="partner-offer-content"><div className="partner-offer-meta"><Link href={`/mobil-home/${camping.departmentSlug}`}>{camping.departmentName}</Link><small>{camping.city}</small></div><h3>{camping.name}</h3><p>{camping.editorialAngle}</p><div className="partner-offer-footer"><div><strong>{camping.region}</strong><small>Conseils et réservation</small></div><Link href={`/campings-france/camping/${camping.slug}`}>Voir la fiche →</Link></div></div>
-          </article>)}</div>
-          <p className="partner-disclosure">Sélection issue du flux Suncamp. Les disponibilités et le prix total dépendent de vos dates.</p>
-        </div>
-      </section>
-
       <section className="section city-related">
         <div className="site-container">
           <div className="section-heading"><div><p className="eyebrow">Nouveau partenaire · Bungalow.net</p><h2>Une maison, un chalet ou une villa plutôt qu’un camping ?</h2></div><Link href="/locations-vacances" className="text-link">Toutes les locations →</Link></div>
           <div className="city-link-grid">{(["bord-de-mer", "montagne", "grande-famille"] as const).map((slug) => <Link href={`/locations-vacances/${slug}`} key={slug}><span>Maison de vacances</span><strong>{bungalowThemes[slug].name}</strong><small>{bungalowThemes[slug].idealFor} →</small></Link>)}</div>
           <p className="partner-disclosure">Bungalow.net est un partenaire affilié spécialisé dans les maisons et parcs de vacances en France et en Europe.</p>
-        </div>
-      </section>
-
-      <section className="section latest-section">
-        <div className="site-container">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Hiver 2026–2027</p>
-              <h2>Noël, Nouvel An et montagne : préparer sa location</h2>
-            </div>
-            <Link href="/locations-vacances/montagne" className="text-link">Voir les chalets →</Link>
-          </div>
-          <div className="article-grid">
-            {seasonalRentalGuides.map((article) => <ArticleCard key={article.slug} article={article} />)}
-          </div>
         </div>
       </section>
 
